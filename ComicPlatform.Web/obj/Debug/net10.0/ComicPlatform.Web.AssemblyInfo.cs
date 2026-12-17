@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ComicPlatform.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5041f9c7e4da54a8d3e8c43d930538dde2084bc9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9510e8ffca666a6b053e2d898b17a0a427858815")]
 [assembly: System.Reflection.AssemblyProductAttribute("ComicPlatform.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ComicPlatform.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

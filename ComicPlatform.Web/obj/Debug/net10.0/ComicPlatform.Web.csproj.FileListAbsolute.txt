@@ -522,7 +522,6 @@ C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\n
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\nezrqnk58p-{0}-muycvpuwrr-muycvpuwrr.gz
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\v0zgfp0y55-{0}-87fc7y1x7t-87fc7y1x7t.gz
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\yfc7ypekbg-{0}-mlv21k5csn-mlv21k5csn.gz
-C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\7xwej6pevs-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\xpke0zngme-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\ecnryzm107-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\2za79f3vaa-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -597,3 +596,4 @@ C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\n
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\ComicPlatform.Web.pdb
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\ComicPlatform.Web.genruntimeconfig.cache
 C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\ref\ComicPlatform.Web.dll
+C:\Users\PC\OneDrive\Desktop\Diploma\ComicPlatform\ComicPlatform.Web\obj\Debug\net10.0\compressed\7xwej6pevs-{0}-3y8m7uxm6z-3y8m7uxm6z.gz
