@@ -1,0 +1,91 @@
+
+@model ComicPlatform.Data.Entities.Comic
+
+@{
+    ViewData["Title"] = "Детайли за комикса";
+}
+
+<div class="container mt-4">
+    <h1>@Model.Title</h1>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-4">
+            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+            {
+                <img src="@Model.CoverImageUrl"
+                     alt="@Model.Title"
+                     class="img-fluid rounded shadow"
+                     style="max-height: 500px;" />
+            }
+            else
+            {
+                <div class="alert alert-secondary">
+                    Няма добавена корица.
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <h4>Описание</h4>
+            <p>@Model.Description</p>
+
+            <p>
+                <strong>Автор:</strong>
+                @Model.Author?.UserName
+            </p>
+
+            <p>
+                <strong>Статус:</strong>
+                @Model.Status
+            </p>
+
+            <p>
+                <strong>Дата на създаване:</strong>
+                @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+            </p>
+
+            @if (Model.PublishedAt.HasValue)
+            {
+                <p>
+                    <strong>Дата на публикуване:</strong>
+                    @Model.PublishedAt.Value.ToLocalTime().ToString("dd.MM.yyyy")
+                </p>
+            }
+
+            <h4 class="mt-4">Глави</h4>
+
+            @if (Model.Chapters.Any())
+            {
+                <ul>
+                    @foreach (var chapter in Model.Chapters.OrderBy(c => c.Id))
+                    {
+                        <li>@chapter.Title</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">Все още няма добавени глави.</p>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (User.Identity?.IsAuthenticated == true &&
+                     (User.IsInRole("Administrator") ||
+                      Model.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                        Редактирай
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                        Изтрий
+                    </a>
+                }
+                <a asp-action="Index" class="btn btn-secondary">
+                Назад към комиксите
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

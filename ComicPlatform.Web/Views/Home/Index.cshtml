@@ -1,8 +1,12 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Начало";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="py-5 text-center">
+    <div class="container py-4">
+        <h1 class="display-5 fw-semibold">ComicPlatform</h1>
+        <p class="lead text-muted mb-4">Създавайте, организирайте и споделяйте своите комикси.</p>
+        <a asp-controller="Comics" asp-action="Index" class="btn btn-primary">Разгледай комиксите</a>
+        <a asp-controller="Comics" asp-action="Create" class="btn btn-outline-primary ms-2">Създай комикс</a>
+    </div>
+</section>

@@ -1,0 +1,115 @@
+
+@model IEnumerable<ComicPlatform.Data.Entities.Comic>
+
+@{
+    ViewData["Title"] = "Комикси";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Всички комикси</h1>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                Добави комикс
+            </a>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var comic in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrEmpty(comic.CoverImageUrl))
+                        {
+                            <img src="@comic.CoverImageUrl"
+                                 class="card-img-top"
+                                 alt="@comic.Title"
+                                 style="height: 300px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 300px;">
+                                <span class="text-muted">Няма корица</span>
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title">@comic.Title</h5>
+
+                            <p class="card-text">
+                                @(comic.Description.Length > 120
+                                    ? comic.Description[..120] + "..."
+                                    : comic.Description)
+                            </p>
+
+                            <p class="text-muted small">
+                                Автор: @comic.Author?.UserName
+                            </p>
+
+                            <p class="small">
+                                Статус: @comic.Status
+                            </p>
+
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    Действия
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a asp-action="Details" asp-route-id="@comic.Id" class="dropdown-item">
+                                            Детайли
+                                        </a>
+                                    </li>
+                                    @if (User.Identity?.IsAuthenticated == true &&
+                                         (User.IsInRole("Administrator") ||
+                                          comic.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                                    {
+                                        <li>
+                                            <a asp-action="Edit" asp-route-id="@comic.Id" class="dropdown-item">
+                                                Редактирай
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-action="Delete" asp-route-id="@comic.Id" class="dropdown-item text-danger">
+                                                Изтрий
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Все още няма добавени комикси.
+        </div>
+     }
+</div>
