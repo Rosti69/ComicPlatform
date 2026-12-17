@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ComicPlatform.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+347022072a7bdfa9a429e93a18269804e713a685")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5f4e35a2601a33ec17acd2e74212a9b2c55f4e7")]
 [assembly: System.Reflection.AssemblyProductAttribute("ComicPlatform.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ComicPlatform.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

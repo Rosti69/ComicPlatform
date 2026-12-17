@@ -34,6 +34,13 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
+
 // Create initial roles
 await RoleSeeder.SeedRolesAsync(app.Services);
 
