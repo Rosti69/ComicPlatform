@@ -1,5 +1,7 @@
 using ComicPlatform.Data;
 using ComicPlatform.Data.Entities;
+using ComicPlatform.Core.Dtos;
+using ComicPlatform.Core.Services;
 using ComicPlatform.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +22,9 @@ public class ComicWorkflowServiceTests
 
         var service = new ComicWorkflowService(context);
 
-        Assert.False(await service.PublishAsync(10));
+        var result = await service.PublishAsync(10);
+        Assert.False(result.Succeeded);
+        Assert.Equal(ComicPublishFailureReason.NoPages, result.FailureReason);
         Assert.Equal(ComicStatus.Draft, (await context.Comics.FindAsync(10))!.Status);
     }
 
@@ -40,7 +44,9 @@ public class ComicWorkflowServiceTests
 
         var service = new ComicWorkflowService(context);
 
-        Assert.True(await service.PublishAsync(11));
+        var result = await service.PublishAsync(11);
+        Assert.True(result.Succeeded);
+        Assert.Null(result.FailureReason);
         var publishedComic = await context.Comics.FindAsync(11);
         Assert.Equal(ComicStatus.Published, publishedComic!.Status);
         Assert.NotNull(publishedComic.PublishedAt);
@@ -52,7 +58,9 @@ public class ComicWorkflowServiceTests
         await using var context = CreateContext();
         var service = new ComicWorkflowService(context);
 
-        Assert.False(await service.PublishAsync(999));
+        var result = await service.PublishAsync(999);
+        Assert.False(result.Succeeded);
+        Assert.Equal(ComicPublishFailureReason.ComicNotFound, result.FailureReason);
     }
 
     [Fact]

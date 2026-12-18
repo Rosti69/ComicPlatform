@@ -1,5 +1,7 @@
 using ComicPlatform.Data;
 using ComicPlatform.Data.Entities;
+using ComicPlatform.Core.Dtos;
+using ComicPlatform.Core.Services;
 using ComicPlatform.Web.Services;
 using ComicPlatform.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -298,9 +300,16 @@ public class ComicsController : Controller
             return NotFound();
         if (!await CanManageAsync(comic))
             return Forbid();
-        if (!await _workflow.PublishAsync(id))
+        var publishResult = await _workflow.PublishAsync(id);
+        if (!publishResult.Succeeded)
         {
-            TempData["ErrorMessage"] = "Публикуването изисква глава с поне една страница.";
+            TempData["ErrorMessage"] = publishResult.FailureReason switch
+            {
+                ComicPublishFailureReason.ComicNotFound => "Комиксът не беше намерен.",
+                ComicPublishFailureReason.NoPages =>
+                    "Публикуването изисква глава с поне една страница.",
+                _ => throw new InvalidOperationException("Unknown comic publication failure.")
+            };
             return RedirectToAction(nameof(Details), new { id });
         }
 

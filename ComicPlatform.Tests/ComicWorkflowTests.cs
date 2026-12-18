@@ -1,5 +1,5 @@
 using ComicPlatform.Data.Entities;
-using ComicPlatform.Web.Services;
+using ComicPlatform.Core.Services;
 using Xunit;
 
 namespace ComicPlatform.Tests;

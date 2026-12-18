@@ -1,6 +1,6 @@
 using ComicPlatform.Data.Entities;
 
-namespace ComicPlatform.Web.Services;
+namespace ComicPlatform.Core.Services;
 
 public static class ComicWorkflowRules
 {

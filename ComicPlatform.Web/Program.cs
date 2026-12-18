@@ -1,5 +1,6 @@
 using ComicPlatform.Data;
 using ComicPlatform.Data.Entities;
+using ComicPlatform.Core.Services;
 using ComicPlatform.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

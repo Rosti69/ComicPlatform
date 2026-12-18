@@ -1,8 +1,9 @@
+using ComicPlatform.Core.Dtos;
 using ComicPlatform.Data;
 using ComicPlatform.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace ComicPlatform.Web.Services;
+namespace ComicPlatform.Core.Services;
 
 public class ComicWorkflowService
 {
@@ -13,21 +14,21 @@ public class ComicWorkflowService
         _context = context;
     }
 
-    public async Task<bool> PublishAsync(int comicId)
+    public async Task<ComicPublishResultDto> PublishAsync(int comicId)
     {
         var comic = await _context.Comics
             .Include(c => c.Chapters)
                 .ThenInclude(c => c.Pages)
             .FirstOrDefaultAsync(c => c.Id == comicId);
         if (comic == null)
-            return false;
+            return new(false, ComicPublishFailureReason.ComicNotFound);
         if (!ComicWorkflowRules.CanPublish(comic.Chapters))
-            return false;
+            return new(false, ComicPublishFailureReason.NoPages);
 
         comic.Status = ComicStatus.Published;
         comic.PublishedAt ??= DateTime.UtcNow;
         comic.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
-        return true;
+        return new(true);
     }
 }

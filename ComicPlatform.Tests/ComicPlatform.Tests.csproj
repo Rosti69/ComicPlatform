@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ComicPlatform.Core\ComicPlatform.Core.csproj" />
     <ProjectReference Include="..\ComicPlatform.Web\ComicPlatform.Web.csproj" />
   </ItemGroup>
 
