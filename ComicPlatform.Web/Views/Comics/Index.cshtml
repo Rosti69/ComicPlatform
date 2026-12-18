@@ -1,115 +1,139 @@
-
-@model IEnumerable<ComicPlatform.Data.Entities.Comic>
+@model ComicPlatform.Web.ViewModels.ComicCatalogViewModel
 
 @{
     ViewData["Title"] = "Комикси";
+    var isAdministrator = User.IsInRole("Administrator");
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Всички комикси</h1>
-
-        @if (User.Identity?.IsAuthenticated == true)
+<section class="container comic-catalog">
+    <header class="catalog-heading">
+        <div>
+            <p class="catalog-eyebrow">COMICPLATFORM / БИБЛИОТЕКА</p>
+            <h1>Комикси</h1>
+            <p class="catalog-description">Разгледай историите в библиотеката.</p>
+        </div>
+        @if (User.IsInRole("Author") || isAdministrator)
         {
-            <a asp-action="Create" class="btn btn-primary">
-                Добави комикс
-            </a>
+            <a asp-action="Create" class="btn btn-primary catalog-create">+ Добави комикс</a>
         }
-    </div>
+    </header>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success">
-            @TempData["SuccessMessage"]
-        </div>
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
     }
-
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger">
-            @TempData["ErrorMessage"]
-        </div>
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
     }
 
-    @if (Model.Any())
+    <form asp-action="Index" method="get" class="row g-2 mb-4">
+        <div class="col-12">
+            <input name="search" value="@Model.Search" class="form-control" placeholder="Търси комикс" />
+        </div>
+        <div class="col-sm-5">
+            <select name="genreId" class="form-select">
+                <option value="">Всички жанрове</option>
+                @foreach (var genre in Model.Genres)
+                {
+                    <option value="@genre.Id" selected="@(Model.GenreId == genre.Id ? "selected" : null)">@genre.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-5">
+            <select name="tagId" class="form-select">
+                <option value="">Всички тагове</option>
+                @foreach (var tag in Model.Tags)
+                {
+                    <option value="@tag.Id" selected="@(Model.TagId == tag.Id ? "selected" : null)">@tag.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-2">
+            <button class="btn btn-outline-primary w-100">Филтрирай</button>
+        </div>
+    </form>
+
+    @if (Model.Comics.Count > 0)
     {
-        <div class="row">
-            @foreach (var comic in Model)
+        <div class="row g-4">
+            @foreach (var comic in Model.Comics)
             {
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        @if (!string.IsNullOrEmpty(comic.CoverImageUrl))
+                <div class="col-sm-6 col-xl-4">
+                    <article class="card comic-card h-100">
+                        @if (!string.IsNullOrWhiteSpace(comic.CoverImageUrl))
                         {
-                            <img src="@comic.CoverImageUrl"
-                                 class="card-img-top"
-                                 alt="@comic.Title"
-                                 style="height: 300px; object-fit: cover;" />
+                            <img src="@comic.CoverImageUrl" class="comic-card__cover"
+                                 alt="Корица на комикса @comic.Title" loading="lazy" />
                         }
                         else
                         {
-                            <div class="bg-light d-flex align-items-center justify-content-center"
-                                 style="height: 300px;">
-                                <span class="text-muted">Няма корица</span>
+                            <div class="comic-card__cover comic-card__cover--empty">
+                                <span class="comic-card__cover-mark" aria-hidden="true">C</span>
+                                <span>Няма корица</span>
                             </div>
                         }
 
-                        <div class="card-body">
-                            <h5 class="card-title">@comic.Title</h5>
-
-                            <p class="card-text">
-                                @(comic.Description.Length > 120
-                                    ? comic.Description[..120] + "..."
-                                    : comic.Description)
+                        <div class="card-body d-flex flex-column">
+                            <div class="comic-card__title-row">
+                                <h2 class="card-title">@comic.Title</h2>
+                                <span class="comic-status">@comic.Status</span>
+                            </div>
+                            <p class="comic-card__description">
+                                @(comic.Description.Length > 120 ? comic.Description[..120] + "..." : comic.Description)
                             </p>
-
-                            <p class="text-muted small">
-                                Автор: @comic.Author?.UserName
+                            <p class="comic-card__author">
+                                Автор <strong>@(string.IsNullOrWhiteSpace(comic.Author?.DisplayName) ? comic.Author?.UserName : comic.Author.DisplayName)</strong>
                             </p>
-
-                            <p class="small">
-                                Статус: @comic.Status
-                            </p>
-
-                            <div class="dropdown">
-                                <button class="btn btn-outline-primary dropdown-toggle"
-                                        type="button"
-                                        data-bs-toggle="dropdown"
-                                        aria-expanded="false">
-                                    Действия
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a asp-action="Details" asp-route-id="@comic.Id" class="dropdown-item">
-                                            Детайли
-                                        </a>
-                                    </li>
-                                    @if (User.Identity?.IsAuthenticated == true &&
-                                         (User.IsInRole("Administrator") ||
-                                          comic.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
-                                    {
-                                        <li>
-                                            <a asp-action="Edit" asp-route-id="@comic.Id" class="dropdown-item">
-                                                Редактирай
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a asp-action="Delete" asp-route-id="@comic.Id" class="dropdown-item text-danger">
-                                                Изтрий
-                                            </a>
-                                        </li>
-                                    }
-                                </ul>
+                            <div class="mb-3">
+                                @foreach (var item in comic.ComicGenres)
+                                {
+                                    <span class="badge text-bg-secondary me-1">@item.Genre.Name</span>
+                                }
+                                @foreach (var item in comic.ComicTags)
+                                {
+                                    <span class="badge text-bg-dark me-1">#@item.Tag.Name</span>
+                                }
+                            </div>
+                            <div class="comic-card__actions mt-auto">
+                                <a asp-action="Details" asp-route-id="@comic.Id" class="btn btn-outline-primary">Отвори</a>
+                                @if (isAdministrator || (User.IsInRole("Author") && comic.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@comic.Id" class="btn btn-outline-secondary">Редактирай</a>
+                                }
+                                @if (isAdministrator)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@comic.Id" class="btn btn-outline-danger">Изтрий</a>
+                                }
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             }
         </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Страници на каталога">
+                <ul class="pagination justify-content-center">
+                    @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                               asp-route-genreId="@Model.GenreId" asp-route-tagId="@Model.TagId"
+                               asp-route-search="@Model.Search">@pageNumber</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
     }
     else
     {
-        <div class="alert alert-info">
-            Все още няма добавени комикси.
+        <div class="catalog-empty">
+            <div class="catalog-empty__mark" aria-hidden="true">+</div>
+            <h2>Няма намерени комикси</h2>
+            <p>Промени филтрите или добави първия комикс.</p>
         </div>
-     }
-</div>
+    }
+</section>

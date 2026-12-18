@@ -1,0 +1,10 @@
+@model int
+@{
+    ViewData["Title"] = "Възникна грешка";
+}
+
+<div class="container py-5 text-center">
+    <h1>Заявката не може да бъде изпълнена (@Model)</h1>
+    <p class="text-muted">Опитай отново или се върни към началната страница.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Към началото</a>
+</div>

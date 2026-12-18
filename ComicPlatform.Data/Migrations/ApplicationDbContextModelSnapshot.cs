@@ -287,6 +287,55 @@ namespace ComicPlatform.Data.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("ComicPlatform.Data.Entities.ContentReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModeratorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ReporterId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TargetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModeratorId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("IsResolved", "CreatedAt");
+
+                    b.ToTable("ContentReports");
+                });
+
             modelBuilder.Entity("ComicPlatform.Data.Entities.Favorite", b =>
                 {
                     b.Property<int>("Id")
@@ -759,6 +808,23 @@ namespace ComicPlatform.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ComicPlatform.Data.Entities.ContentReport", b =>
+                {
+                    b.HasOne("ComicPlatform.Data.Entities.AppUser", "Moderator")
+                        .WithMany()
+                        .HasForeignKey("ModeratorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ComicPlatform.Data.Entities.AppUser", "Reporter")
+                        .WithMany("SubmittedReports")
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Moderator");
+
+                    b.Navigation("Reporter");
+                });
+
             modelBuilder.Entity("ComicPlatform.Data.Entities.Favorite", b =>
                 {
                     b.HasOne("ComicPlatform.Data.Entities.Comic", "Comic")
@@ -898,6 +964,8 @@ namespace ComicPlatform.Data.Migrations
                     b.Navigation("Ratings");
 
                     b.Navigation("ReadingProgresses");
+
+                    b.Navigation("SubmittedReports");
                 });
 
             modelBuilder.Entity("ComicPlatform.Data.Entities.Chapter", b =>

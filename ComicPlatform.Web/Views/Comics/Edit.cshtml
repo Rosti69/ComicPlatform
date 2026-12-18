@@ -32,11 +32,13 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="Status" class="form-label"></label>
-            <select asp-for="Status" class="form-select"
-                    asp-items="Html.GetEnumSelectList<ComicPlatform.Data.Entities.ComicStatus>()">
-            </select>
-            <span asp-validation-for="Status" class="text-danger"></span>
+            <label asp-for="GenreIds" class="form-label">Жанрове</label>
+            <select asp-for="GenreIds" asp-items="Model.AvailableGenres" class="form-select" multiple></select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TagIds" class="form-label">Тагове</label>
+            <select asp-for="TagIds" asp-items="Model.AvailableTags" class="form-select" multiple></select>
         </div>
 
         <button type="submit" class="btn btn-primary">

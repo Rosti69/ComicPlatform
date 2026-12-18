@@ -1,0 +1,28 @@
+@model IReadOnlyList<ComicPlatform.Data.Entities.Genre>
+
+@{
+    ViewData["Title"] = "Жанрове";
+}
+
+<div class="container py-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <p class="catalog-eyebrow">COMICPLATFORM / ЖАНРОВЕ</p>
+            <h1>Жанрове</h1>
+        </div>
+        <a asp-controller="Comics" asp-action="Index" class="btn btn-outline-primary">Всички комикси</a>
+    </header>
+    <div class="row g-3 mt-2">
+        @foreach (var genre in Model)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <article class="card h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center gap-3">
+                        <h2 class="h5 mb-0">@genre.Name</h2>
+                        <a asp-action="Details" asp-route-id="@genre.Id" class="btn btn-primary">Разгледай</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</div>

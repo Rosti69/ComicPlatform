@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ComicPlatform.Web.Models;
 
@@ -14,6 +15,18 @@ public class HomeController : Controller
     public IActionResult Privacy()
     {
         return View();
+    }
+
+    [AllowAnonymous]
+    public IActionResult ErrorStatus(int code)
+    {
+        Response.StatusCode = code;
+        return code switch
+        {
+            404 => View("NotFound"),
+            403 => View("Forbidden"),
+            _ => View("StatusError", code)
+        };
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

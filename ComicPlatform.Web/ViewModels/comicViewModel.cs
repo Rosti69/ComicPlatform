@@ -1,6 +1,8 @@
 
 using System.ComponentModel.DataAnnotations;
 using ComicPlatform.Data.Entities;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ComicPlatform.Web.ViewModels;
 
@@ -23,4 +25,13 @@ public class ComicViewModel
 
     [Display(Name = "Статус")]
     public ComicStatus Status { get; set; } = ComicStatus.Draft;
+
+    public List<int> GenreIds { get; set; } = [];
+    public List<int> TagIds { get; set; } = [];
+
+    [BindNever]
+    public IReadOnlyList<SelectListItem> AvailableGenres { get; set; } = [];
+
+    [BindNever]
+    public IReadOnlyList<SelectListItem> AvailableTags { get; set; } = [];
 }

@@ -1,0 +1,99 @@
+@model ComicPlatform.Web.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Администраторски панел";
+}
+
+<div class="container py-4">
+    <h1>Администраторски панел</h1>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-3 my-3">
+        <div class="col-6 col-lg-3"><div class="card card-body"><strong>Комикси</strong>@Model.ComicCount</div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body"><strong>Потребители</strong>@Model.UserCount</div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body"><strong>Коментари</strong>@Model.CommentCount</div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body"><strong>Четения</strong>@Model.ReadingCount</div></div>
+    </div>
+
+    <section class="my-4">
+        <h2 class="h4">Сигнали (@Model.Reports.Count)</h2>
+        @foreach (var report in Model.Reports)
+        {
+            <article class="card card-body mb-2">
+                <p><strong>@report.TargetType #@report.TargetId</strong> — @report.Reason</p>
+                <small class="text-muted">Подаден от @(report.Reporter?.DisplayName ?? "анонимен")</small>
+                <div class="d-flex gap-2 mt-2">
+                    <form asp-action="ResolveReport" method="post">
+                        <input type="hidden" name="reportId" value="@report.Id" />
+                        <input type="hidden" name="hideContent" value="true" />
+                        <button class="btn btn-sm btn-danger">Скрий съдържанието</button>
+                    </form>
+                    <form asp-action="ResolveReport" method="post">
+                        <input type="hidden" name="reportId" value="@report.Id" />
+                        <input type="hidden" name="hideContent" value="false" />
+                        <button class="btn btn-sm btn-outline-secondary">Отхвърли сигнала</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="my-4">
+        <h2 class="h4">Модерация на коментари</h2>
+        @foreach (var comment in Model.RecentComments)
+        {
+            <article class="card card-body mb-2">
+                <p>@comment.Content</p>
+                <small>@comment.User.DisplayName · @comment.Comic.Title</small>
+                <form asp-action="ModerateComment" method="post" class="mt-2">
+                    <input type="hidden" name="commentId" value="@comment.Id" />
+                    <input type="hidden" name="hide" value="@(!comment.IsDeleted)" />
+                    <button class="btn btn-sm btn-outline-danger">@(comment.IsDeleted ? "Възстанови" : "Скрий")</button>
+                </form>
+            </article>
+        }
+    </section>
+
+    <section class="my-4">
+        <h2 class="h4">Потребители</h2>
+        @foreach (var user in Model.Users)
+        {
+            <div class="card card-body mb-2 d-flex flex-row justify-content-between align-items-center gap-3">
+                <span>@user.DisplayName <small class="text-muted">@user.Email</small></span>
+                <form asp-action="ToggleUserLockout" method="post">
+                    <input type="hidden" name="userId" value="@user.Id" />
+                    <button class="btn btn-sm btn-outline-danger">@(user.LockoutEnd > DateTimeOffset.UtcNow ? "Отключи блокирането" : "Блокирай")</button>
+                </form>
+            </div>
+        }
+    </section>
+
+    <section class="row g-4 my-4">
+        <div class="col-md-6">
+            <h2 class="h4">Жанрове</h2>
+            <form asp-action="AddGenre" method="post" class="d-flex gap-2 mb-3">
+                <input name="name" class="form-control" placeholder="Нов жанр" maxlength="80" required />
+                <button class="btn btn-primary">Добави</button>
+            </form>
+            @foreach (var genre in Model.Genres)
+            {
+                <span class="badge text-bg-secondary me-1">@genre.Name</span>
+            }
+        </div>
+        <div class="col-md-6">
+            <h2 class="h4">Тагове</h2>
+            <form asp-action="AddTag" method="post" class="d-flex gap-2 mb-3">
+                <input name="name" class="form-control" placeholder="Нов таг" maxlength="80" required />
+                <button class="btn btn-primary">Добави</button>
+            </form>
+            @foreach (var tag in Model.Tags)
+            {
+                <span class="badge text-bg-secondary me-1">@tag.Name</span>
+            }
+        </div>
+    </section>
+</div>

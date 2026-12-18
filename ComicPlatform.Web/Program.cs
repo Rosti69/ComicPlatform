@@ -1,5 +1,6 @@
 using ComicPlatform.Data;
 using ComicPlatform.Data.Entities;
+using ComicPlatform.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +32,7 @@ builder.Services.AddDefaultIdentity<AppUser>(options =>
 // MVC
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<ComicWorkflowService>();
 
 var app = builder.Build();
 
@@ -42,7 +44,10 @@ if (app.Environment.IsDevelopment())
 }
 
 // Create initial roles
-await RoleSeeder.SeedRolesAsync(app.Services);
+await RoleSeeder.SeedRolesAsync(
+    app.Services,
+    builder.Configuration["Admin:Email"]);
+await DemoAccountSeeder.SeedAsync(app.Services, builder.Configuration);
 
 if (!app.Environment.IsDevelopment())
 {
@@ -52,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseStatusCodePagesWithReExecute("/Home/ErrorStatus", "?code={0}");
 
 app.UseRouting();
 
@@ -65,3 +71,5 @@ app.MapControllerRoute(
 app.MapRazorPages();
 
 app.Run();
+
+public partial class Program { }

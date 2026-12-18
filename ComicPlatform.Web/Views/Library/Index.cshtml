@@ -1,0 +1,73 @@
+@model ComicPlatform.Web.ViewModels.LibraryViewModel
+
+@{
+    ViewData["Title"] = "Моята библиотека";
+}
+
+<div class="container py-4">
+    <h1>Моята библиотека</h1>
+
+    <section class="my-4">
+        <h2 class="h4">Известия</h2>
+        @if (Model.Notifications.Count == 0)
+        {
+            <p class="text-muted">Нямаш нови известия.</p>
+        }
+        @foreach (var notification in Model.Notifications)
+        {
+            <div class="card card-body mb-2">
+                <div class="d-flex justify-content-between gap-3">
+                    <span>@notification.Message</span>
+                    @if (!notification.IsRead)
+                    {
+                        <form asp-action="MarkNotificationRead" method="post">
+                            <input type="hidden" name="id" value="@notification.Id" />
+                            <button class="btn btn-sm btn-outline-primary">Прочетено</button>
+                        </form>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(notification.RelatedUrl))
+                {
+                    <a href="@notification.RelatedUrl">Отвори</a>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="my-4">
+        <h2 class="h4">Продължи четенето</h2>
+        @if (Model.ReadingProgress.Count == 0)
+        {
+            <p class="text-muted">Все още няма запазен прогрес.</p>
+        }
+        @foreach (var progress in Model.ReadingProgress)
+        {
+            <div class="card card-body mb-2">
+                <strong>@progress.Comic.Title</strong>
+                <span>Глава: @(progress.Chapter?.Title ?? "няма") · Страница @progress.PageNumber</span>
+                @if (progress.Chapter != null)
+                {
+                    <a asp-controller="Comics" asp-action="Read" asp-route-id="@progress.ChapterId" asp-route-page="@progress.PageNumber">Продължи</a>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="my-4">
+        <h2 class="h4">Запазени комикси</h2>
+        @if (Model.Favorites.Count == 0)
+        {
+            <p class="text-muted">Библиотеката ти е празна. Запази комикс от неговата страница.</p>
+        }
+        @foreach (var favorite in Model.Favorites)
+        {
+            <div class="card card-body mb-2 d-flex flex-row justify-content-between align-items-center gap-3">
+                <a asp-controller="Comics" asp-action="Details" asp-route-id="@favorite.ComicId">@favorite.Comic.Title</a>
+                <form asp-action="Remove" method="post">
+                    <input type="hidden" name="comicId" value="@favorite.ComicId" />
+                    <button class="btn btn-sm btn-outline-secondary">Премахни</button>
+                </form>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,25 @@
+name: .NET CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore ComicPlatform.slnx
+      - name: Test and enforce service coverage
+        run: >
+          dotnet test ComicPlatform.Tests/ComicPlatform.Tests.csproj
+          --configuration Release
+          --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=cobertura
+          '/p:Include=[ComicPlatform.Web]ComicPlatform.Web.Services.*'
+          /p:Threshold=65
+          /p:ThresholdType=line

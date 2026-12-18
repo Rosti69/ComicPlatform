@@ -2,11 +2,84 @@
     ViewData["Title"] = "Начало";
 }
 
-<section class="py-5 text-center">
-    <div class="container py-4">
-        <h1 class="display-5 fw-semibold">ComicPlatform</h1>
-        <p class="lead text-muted mb-4">Създавайте, организирайте и споделяйте своите комикси.</p>
-        <a asp-controller="Comics" asp-action="Index" class="btn btn-primary">Разгледай комиксите</a>
-        <a asp-controller="Comics" asp-action="Create" class="btn btn-outline-primary ms-2">Създай комикс</a>
+<section class="home-hero">
+    <div class="container home-hero__container">
+        <div class="home-hero__panel">
+            <div class="home-hero__copy">
+                <p class="home-hero__eyebrow">COMICPLATFORM / БИБЛИОТЕКА ЗА ИСТОРИИ</p>
+                <h1>Открий своя следващ комикс.</h1>
+                <p class="home-hero__description">
+                    Разглеждай нови истории, чети глави и запазвай любимите си комикси в личната библиотека.
+                </p>
+                <div class="home-hero__actions">
+                    <a asp-controller="Comics" asp-action="Index" class="btn btn-primary btn-lg">Разгледай комиксите</a>
+                    <a asp-controller="Genres" asp-action="Index" class="btn btn-outline-primary btn-lg">Избери жанр</a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Library" asp-action="Index" class="btn btn-outline-light btn-lg">Моята библиотека</a>
+                    }
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <a asp-controller="Comics" asp-action="Create" class="btn btn-outline-light btn-lg">Добави комикс</a>
+                    }
+                </div>
+            </div>
+
+            <div class="home-hero__art" aria-hidden="true">
+                <div class="home-hero__glow"></div>
+                <div class="home-hero__cover home-hero__cover--back">
+                    <span>НОВА ИСТОРИЯ</span>
+                    <strong>Нови<br />светове</strong>
+                    <span>ОТВОРИ СТРАНИЦАТА</span>
+                </div>
+                <div class="home-hero__cover home-hero__cover--front">
+                    <span>COMICPLATFORM</span>
+                    <strong>ЧЕТИ.<br />ОТКРИВАЙ.</strong>
+                    <span>ТВОЯТА СЛЕДВАЩА ИСТОРИЯ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-shortcuts" aria-label="Бърз достъп">
+    <div class="container">
+        <h2 class="home-shortcuts__heading">Започни оттук</h2>
+        <div class="home-shortcuts__grid">
+            <a asp-controller="Comics" asp-action="Index" class="home-shortcut">
+                <span class="home-shortcut__copy">
+                    <strong>Каталог</strong>
+                    <span>Разгледай всички истории.</span>
+                </span>
+                <span class="home-shortcut__arrow" aria-hidden="true">→</span>
+            </a>
+            <a asp-controller="Genres" asp-action="Index" class="home-shortcut">
+                <span class="home-shortcut__copy">
+                    <strong>Жанрове</strong>
+                    <span>Намери комикс по настроение.</span>
+                </span>
+                <span class="home-shortcut__arrow" aria-hidden="true">→</span>
+            </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Library" asp-action="Index" class="home-shortcut">
+                    <span class="home-shortcut__copy">
+                        <strong>Моята библиотека</strong>
+                        <span>Любими комикси и прогрес.</span>
+                    </span>
+                    <span class="home-shortcut__arrow" aria-hidden="true">→</span>
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="home-shortcut">
+                    <span class="home-shortcut__copy">
+                        <strong>Създай профил</strong>
+                        <span>Запазвай любимите си истории.</span>
+                    </span>
+                    <span class="home-shortcut__arrow" aria-hidden="true">→</span>
+                </a>
+            }
+        </div>
     </div>
 </section>

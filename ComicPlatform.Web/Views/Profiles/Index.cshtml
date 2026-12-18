@@ -1,0 +1,38 @@
+@model ComicPlatform.Web.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Моят профил";
+}
+
+<div class="container py-4">
+    <h1>Моят профил</h1>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <form asp-action="Edit" method="post" class="card card-body mt-3">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="DisplayName" class="form-label"></label>
+            <input asp-for="DisplayName" class="form-control" />
+            <span asp-validation-for="DisplayName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Bio" class="form-label"></label>
+            <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Bio" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary align-self-start">Запази профила</button>
+    </form>
+
+    <section class="mt-4">
+        <h2 class="h4">Роля: @(Model.IsAuthor ? "Автор" : "Читател")</h2>
+        @if (!Model.IsAuthor)
+        {
+            <form asp-action="BecomeAuthor" method="post">
+                <button class="btn btn-outline-primary">Активирай авторски профил</button>
+            </form>
+        }
+    </section>
+</div>

@@ -1,91 +1,223 @@
 
-@model ComicPlatform.Data.Entities.Comic
+@model ComicPlatform.Web.ViewModels.ComicDetailsViewModel
 
 @{
-    ViewData["Title"] = "Детайли за комикса";
+    var comic = Model.Comic;
+    ViewData["Title"] = comic.Title;
+    ViewData["BodyClass"] = "comic-detail-body";
+    var canManageComic = User.IsInRole("Administrator") ||
+        (User.IsInRole("Author") && comic.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
 }
 
-<div class="container mt-4">
-    <h1>@Model.Title</h1>
+<div class="comic-detail">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
+    }
 
-    <hr />
-
-    <div class="row">
-        <div class="col-md-4">
-            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+    <div class="row g-4 g-lg-5">
+        <aside class="col-lg-4">
+            @if (!string.IsNullOrEmpty(comic.CoverImageUrl))
             {
-                <img src="@Model.CoverImageUrl"
-                     alt="@Model.Title"
-                     class="img-fluid rounded shadow"
-                     style="max-height: 500px;" />
+                <img src="@comic.CoverImageUrl"
+                     alt="@comic.Title"
+                     class="comic-detail__cover" />
             }
             else
             {
-                <div class="alert alert-secondary">
-                    Няма добавена корица.
-                </div>
-            }
-        </div>
-
-        <div class="col-md-8">
-            <h4>Описание</h4>
-            <p>@Model.Description</p>
-
-            <p>
-                <strong>Автор:</strong>
-                @Model.Author?.UserName
-            </p>
-
-            <p>
-                <strong>Статус:</strong>
-                @Model.Status
-            </p>
-
-            <p>
-                <strong>Дата на създаване:</strong>
-                @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
-            </p>
-
-            @if (Model.PublishedAt.HasValue)
-            {
-                <p>
-                    <strong>Дата на публикуване:</strong>
-                    @Model.PublishedAt.Value.ToLocalTime().ToString("dd.MM.yyyy")
-                </p>
+                <div class="comic-detail__cover comic-detail__cover--empty">Няма добавена корица</div>
             }
 
-            <h4 class="mt-4">Глави</h4>
-
-            @if (Model.Chapters.Any())
-            {
-                <ul>
-                    @foreach (var chapter in Model.Chapters.OrderBy(c => c.Id))
-                    {
-                        <li>@chapter.Title</li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <p class="text-muted">Все още няма добавени глави.</p>
-            }
-
-            <div class="d-flex flex-wrap gap-2 mt-4">
-                @if (User.Identity?.IsAuthenticated == true &&
-                     (User.IsInRole("Administrator") ||
-                      Model.AuthorId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
-                {
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
-                        Редактирай
-                    </a>
-                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
-                        Изтрий
-                    </a>
-                }
-                <a asp-action="Index" class="btn btn-secondary">
-                Назад към комиксите
-                </a>
+            <div class="comic-detail__rating">
+                <strong>@(comic.Ratings.Any() ? comic.Ratings.Average(r => r.Value).ToString("0.0") : "—")</strong>
+                <span>★</span>
+                <small>@comic.Ratings.Count оценки</small>
             </div>
-        </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-action="Index" class="btn btn-outline-light">Към комиксите</a>
+                @if (User.Identity?.IsAuthenticated == true && comic.Status != ComicPlatform.Data.Entities.ComicStatus.Draft)
+                {
+                    @if (Model.IsInLibrary)
+                    {
+                        <form asp-controller="Library" asp-action="Remove" method="post">
+                            <input type="hidden" name="comicId" value="@comic.Id" />
+                            <button class="btn btn-outline-secondary">Премахни от библиотеката</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-controller="Library" asp-action="Add" method="post">
+                            <input type="hidden" name="comicId" value="@comic.Id" />
+                            <button class="btn btn-primary">Добави в библиотеката</button>
+                        </form>
+                    }
+                }
+                @if (canManageComic)
+                {
+                    <a asp-action="Edit" asp-route-id="@comic.Id" class="btn btn-outline-warning">Редактирай</a>
+                    @if (comic.Status == ComicPlatform.Data.Entities.ComicStatus.Draft)
+                    {
+                        <form asp-action="Publish" asp-route-id="@comic.Id" method="post">
+                            <button class="btn btn-primary">Публикувай</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Unpublish" asp-route-id="@comic.Id" method="post">
+                            <button class="btn btn-outline-secondary">Запази като чернова</button>
+                        </form>
+                    }
+                }
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true && comic.Status != ComicPlatform.Data.Entities.ComicStatus.Draft)
+            {
+                <form asp-controller="Reports" asp-action="Create" method="post" class="d-flex gap-2 mt-3">
+                    <input type="hidden" name="TargetType" value="Comic" />
+                    <input type="hidden" name="TargetId" value="@comic.Id" />
+                    <input name="Reason" class="form-control" placeholder="Причина за сигнал" maxlength="1000" required />
+                    <button class="btn btn-sm btn-outline-danger text-nowrap">Сигнализирай</button>
+                </form>
+            }
+        </aside>
+
+        <section class="col-lg-8">
+            <p class="comic-detail__eyebrow">КОМИКС</p>
+            <h1 class="comic-detail__title">@comic.Title</h1>
+            <p class="comic-detail__byline">
+                Автор: @(comic.Author?.DisplayName ?? comic.Author?.UserName) <span>·</span> @comic.Status
+            </p>
+            <p class="comic-detail__byline">
+                @foreach (var item in comic.ComicGenres)
+                {
+                    <span class="badge text-bg-secondary me-1">@item.Genre.Name</span>
+                }
+                @foreach (var item in comic.ComicTags)
+                {
+                    <span class="badge text-bg-dark me-1">#@item.Tag.Name</span>
+                }
+            </p>
+
+            <nav class="comic-detail__tabs" aria-label="Съдържание на комикса">
+                <a href="#description">Описание</a>
+                <a href="#chapters">Глави (@comic.Chapters.Count)</a>
+                <a href="#reviews">Отзиви (@comic.Comments.Count(c => !c.IsDeleted))</a>
+            </nav>
+
+            <section id="description" class="comic-detail__section">
+                <h2>Описание</h2>
+                <p>@(string.IsNullOrWhiteSpace(comic.Description) ? "Няма описание." : comic.Description)</p>
+                <p class="comic-detail__date">Добавен @comic.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</p>
+            </section>
+
+            <section id="chapters" class="comic-detail__section">
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <h2 class="mb-0">Глави</h2>
+                    @if (canManageComic)
+                    {
+                        <form asp-action="AddChapter" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="comicId" value="@comic.Id" />
+                            <input name="title" class="form-control" placeholder="Заглавие на глава" maxlength="150" required />
+                            <button class="btn btn-warning text-nowrap">Добави</button>
+                        </form>
+                    }
+                </div>
+
+                @if (comic.Chapters.Any())
+                {
+                    <div class="comic-detail__chapter-list">
+                        @foreach (var chapter in comic.Chapters.OrderBy(c => c.ChapterNumber))
+                        {
+                            <article class="comic-detail__chapter">
+                                <div class="d-flex justify-content-between align-items-center gap-3">
+                                    <span>Глава @chapter.ChapterNumber: @chapter.Title</span>
+                                    @if (chapter.IsPublished)
+                                    {
+                                        <a asp-action="Read" asp-route-id="@chapter.Id" class="btn btn-sm btn-warning">Чети</a>
+                                    }
+                                </div>
+                                @if (canManageComic)
+                                {
+                                    <form asp-action="AddPage" method="post" class="d-flex gap-2 mt-2">
+                                        <input type="hidden" name="chapterId" value="@chapter.Id" />
+                                        <input name="imageUrl" type="url" class="form-control" placeholder="URL на изображението" maxlength="1000" required />
+                                        <button class="btn btn-sm btn-outline-light text-nowrap">Добави страница</button>
+                                    </form>
+                                    @if (!chapter.IsPublished)
+                                    {
+                                        <form asp-action="PublishChapter" method="post" class="mt-2">
+                                            <input type="hidden" name="chapterId" value="@chapter.Id" />
+                                            <button class="btn btn-sm btn-primary">Публикувай глава</button>
+                                        </form>
+                                    }
+                                }
+                            </article>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="comic-detail__empty">Все още няма глави.</p>
+                }
+            </section>
+
+            <section id="reviews" class="comic-detail__section">
+                <h2>Отзиви</h2>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-action="AddReview" asp-route-id="@comic.Id" method="post" class="comic-detail__review-form">
+                        <label asp-for="Review.Rating">Твоята оценка</label>
+                        <select asp-for="Review.Rating" class="form-select mb-3">
+                            <option value="5">5 - Отлично</option>
+                            <option value="4">4 - Много добро</option>
+                            <option value="3">3 - Добро</option>
+                            <option value="2">2 - Става</option>
+                            <option value="1">1 - Не ми хареса</option>
+                        </select>
+                        <label asp-for="Review.Comment">Кратък отзив</label>
+                        <textarea asp-for="Review.Comment" class="form-control mb-3" rows="3" maxlength="2000" required></textarea>
+                        <button class="btn btn-warning">Публикувай</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="comic-detail__empty">
+                        <a asp-area="Identity" asp-page="/Account/Login">Влез</a>, за да оставиш отзив.
+                    </p>
+                }
+
+                @foreach (var review in comic.Comments.Where(c => !c.IsDeleted).OrderByDescending(c => c.CreatedAt))
+                {
+                    var reviewerRating = comic.Ratings.FirstOrDefault(r => r.UserId == review.UserId);
+                    <article class="comic-detail__review">
+                        <div class="d-flex justify-content-between gap-3">
+                            <strong>@(review.User?.DisplayName ?? review.User?.UserName)</strong>
+                            <span class="comic-detail__date">
+                                @if (reviewerRating != null)
+                                {
+                                    <span class="text-warning">@reviewerRating.Value ★ · </span>
+                                }
+                                @review.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
+                            </span>
+                        </div>
+                        <p>@review.Content</p>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Reports" asp-action="Create" method="post" class="d-flex gap-2 mt-2">
+                                <input type="hidden" name="TargetType" value="Comment" />
+                                <input type="hidden" name="TargetId" value="@review.Id" />
+                                <input name="Reason" class="form-control" placeholder="Причина за сигнал" maxlength="1000" required />
+                                <button class="btn btn-sm btn-outline-danger text-nowrap">Сигнализирай</button>
+                            </form>
+                        }
+                    </article>
+                }
+            </section>
+        </section>
     </div>
 </div>

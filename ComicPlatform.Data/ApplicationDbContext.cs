@@ -23,6 +23,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<ReadingProgress> ReadingProgresses => Set<ReadingProgress>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ContentReport> ContentReports => Set<ContentReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -190,6 +191,21 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             entity.HasOne(x => x.User)
                 .WithMany(x => x.Notifications)
                 .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ContentReport>(entity =>
+        {
+            entity.HasIndex(x => new { x.IsResolved, x.CreatedAt });
+
+            entity.HasOne(x => x.Reporter)
+                .WithMany(x => x.SubmittedReports)
+                .HasForeignKey(x => x.ReporterId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(x => x.Moderator)
+                .WithMany()
+                .HasForeignKey(x => x.ModeratorId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

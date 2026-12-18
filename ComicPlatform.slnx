@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="ComicPlatform.Data/ComicPlatform.Data.csproj" />
   <Project Path="ComicPlatform.Web/ComicPlatform.Web.csproj" />
+  <Project Path="ComicPlatform.Tests/ComicPlatform.Tests.csproj" />
 </Solution>

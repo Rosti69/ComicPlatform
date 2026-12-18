@@ -1,0 +1,49 @@
+@model ComicPlatform.Web.ViewModels.ReaderViewModel
+
+@{
+    var chapter = Model.Chapter;
+    ViewData["Title"] = $"{chapter.Comic.Title} - {chapter.Title}";
+}
+
+<main class="container py-4">
+    <a asp-action="Details" asp-route-id="@chapter.ComicId" class="btn btn-outline-secondary mb-3">Назад към комикса</a>
+    <h1>@chapter.Comic.Title</h1>
+    <h2 class="h4 mb-4">Глава @chapter.ChapterNumber: @chapter.Title</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (Model.SavedPageNumber.HasValue)
+    {
+        <a href="#page-@Model.SavedPageNumber.Value" class="btn btn-outline-primary mb-3">
+            Продължи от страница @Model.SavedPageNumber.Value
+        </a>
+    }
+
+    @if (chapter.Pages.Any())
+    {
+        @foreach (var comicPage in chapter.Pages.OrderBy(p => p.PageNumber))
+        {
+            <section id="page-@comicPage.PageNumber" class="text-center mb-4">
+                <img src="@comicPage.ImageUrl"
+                     alt="Страница @comicPage.PageNumber"
+                     class="d-block img-fluid mx-auto mb-2"
+                     loading="lazy" />
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Library" asp-action="SaveProgress" method="post">
+                        <input type="hidden" name="chapterId" value="@chapter.Id" />
+                        <input type="hidden" name="pageNumber" value="@comicPage.PageNumber" />
+                        <button class="btn btn-sm btn-outline-primary">Запази тази страница</button>
+                    </form>
+                }
+            </section>
+        }
+    }
+    else
+    {
+        <p class="text-muted">В тази глава все още няма страници.</p>
+    }
+</main>

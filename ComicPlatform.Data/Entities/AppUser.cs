@@ -23,4 +23,5 @@ public class AppUser : IdentityUser
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
     public ICollection<ReadingProgress> ReadingProgresses { get; set; } = new List<ReadingProgress>();
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    public ICollection<ContentReport> SubmittedReports { get; set; } = new List<ContentReport>();
 }

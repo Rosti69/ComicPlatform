@@ -13,15 +13,18 @@ public sealed class RegisterModel : PageModel
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly ILogger<RegisterModel> _logger;
+    private readonly IConfiguration _configuration;
 
     public RegisterModel(
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
-        ILogger<RegisterModel> logger)
+        ILogger<RegisterModel> logger,
+        IConfiguration configuration)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
+        _configuration = configuration;
     }
 
     [BindProperty]
@@ -53,6 +56,28 @@ public sealed class RegisterModel : PageModel
         var result = await _userManager.CreateAsync(user, Input.Password);
         if (result.Succeeded)
         {
+            var readerResult = await _userManager.AddToRoleAsync(user, "Reader");
+            if (!readerResult.Succeeded)
+            {
+                var errors = string.Join("; ", readerResult.Errors.Select(error => error.Description));
+                throw new InvalidOperationException($"Failed to assign the Reader role: {errors}");
+            }
+
+            var administratorEmail = _configuration["Admin:Email"];
+            if (string.Equals(
+                user.Email,
+                administratorEmail,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                var roleResult = await _userManager.AddToRoleAsync(user, "Administrator");
+                if (!roleResult.Succeeded)
+                {
+                    var errors = string.Join("; ", roleResult.Errors.Select(error => error.Description));
+                    throw new InvalidOperationException(
+                        $"Failed to assign the Administrator role to {user.Email}: {errors}");
+                }
+            }
+
             _logger.LogInformation("A new user registered.");
             await _signInManager.SignInAsync(user, isPersistent: false);
             return LocalRedirect(ReturnUrl);
